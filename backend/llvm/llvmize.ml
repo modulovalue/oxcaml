@@ -1919,7 +1919,8 @@ let define_auxiliary_functions t =
 (* Interface with the rest of the compiler *)
 
 let init ~output_prefix ~ppf_dump =
-  fail_if_not ~msg:"stack checks not supported" "init" Config.no_stack_checks;
+  fail_if_not ~msg:"stack checks not supported" "init"
+    (not !Clflags.stack_checks);
   let llvmir_filename = output_prefix ^ ".ll" in
   current_compilation_unit := Some (create ~llvmir_filename ~ppf_dump)
 
