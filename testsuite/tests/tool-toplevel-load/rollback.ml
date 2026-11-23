@@ -1,7 +1,7 @@
 (* TEST
  readonly_files = "a.ml b.ml c.ml";
  subdirectories = "other_a";
- shared-libraries;
+ native-dynlink;
  setup-ocamlnat-build-env;
  module = "a.ml";
  ocamlopt.byte;
@@ -26,6 +26,7 @@
  all_modules = "c.cmx";
  ocamlopt.byte;
  flags = "-w -58";
+ directories = "${ocamlsrcdir}/compilerlibs";
  set TMPDIR = "${test_build_directory}";
  ocamlnat;
  check-ocamlnat-output;
@@ -37,19 +38,20 @@
 
 #load "a.cmx";;
 
-(* Refused while it is scanned: [A] is already loaded. *)
+(* Refused while it is scanned: [A] is already loaded. The units of an archive
+   are scanned last to first, so [B] is recorded before [A] is refused. *)
 #load "refused.cmxa";;
 
 (* Nothing of the refused archive is kept: [B] can be loaded. *)
 #load "b.cmx";;
 
 (* Refused by the linker, which is here a command that fails. *)
-#directory "+compiler-libs";;
 let () =
+  let c_compiler = !Clflags.c_compiler in
   Clflags.c_compiler := Some "false";
   (try ignore (Opttoploop.load_file Format.std_formatter "unlinkable.cmxa")
    with exn -> Location.report_exception Format.std_formatter exn);
-  Clflags.c_compiler := None
+  Clflags.c_compiler := c_compiler
 ;;
 
 (* Again, nothing of it is kept: [C] can be loaded. *)
