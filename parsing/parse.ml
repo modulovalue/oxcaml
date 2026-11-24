@@ -212,6 +212,18 @@ let prepare_error err =
         "Syntax error: A parenthesis here can only follow %a, %a, or %a."
         Style.inline_code ".idx_imm" Style.inline_code ".idx_mut"
         Style.inline_code ".idx_atomic"
+  | Removed_legacy_local loc ->
+      Location.errorf ~loc
+        "Syntax error: the %a syntax has been removed.\n\
+         @{<hint>Hint@}: Use %a instead."
+        Style.inline_code "local_"
+        Style.inline_code "@ local"
+  | Removed_legacy_global loc ->
+      Location.errorf ~loc
+        "Syntax error: the %a syntax has been removed.\n\
+         @{<hint>Hint@}: Use %a instead."
+        Style.inline_code "global_"
+        Style.inline_code "@@ global"
 
 let () =
   Location.register_error_of_exn
