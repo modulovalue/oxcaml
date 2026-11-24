@@ -256,7 +256,7 @@ module Extension = struct
       | AVX512_BF16 -> enabled AVX512_BF16
       | VPCLMULQDQ -> enabled VPCLMULQDQ
     in
-    Array.for_all enabled instr.ext
+    Iarray.for_all enabled instr.ext
 end
 
 (* Emit elf notes with trap handling information. *)
