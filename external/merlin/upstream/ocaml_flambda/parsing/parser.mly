@@ -379,6 +379,12 @@ let expecting (loc : Lexing.position * Lexing.position) nonterm =
 let removed_string_set loc =
   raise(Syntaxerr.Error(Syntaxerr.Removed_string_set(make_loc loc)))
 
+let removed_legacy_local loc =
+  raise(Syntaxerr.Error(Syntaxerr.Removed_legacy_local(make_loc loc)))
+
+let removed_legacy_global loc =
+  raise(Syntaxerr.Error(Syntaxerr.Removed_legacy_global(make_loc loc)))
+
 (* Using the function [not_expecting] in a semantic action means that this
    syntactic form is recognized by the parser but is in fact incorrect. This
    idiom is used in a few places to produce ad hoc syntax error messages. *)
@@ -4814,7 +4820,7 @@ strict_function_or_labeled_tuple_type:
 /* Legacy mode annotations */
 %inline mode_legacy:
    | LOCAL
-       { mkloc (Pmode "local") (make_loc $sloc) }
+       { removed_legacy_local $sloc }
 ;
 
 %inline mode_expr_legacy:
@@ -5504,11 +5510,11 @@ mutable_or_global_flag:
   | MUTABLE
     { Mutable, [] }
   | GLOBAL
-    { Immutable, [ mkloc (Modality "global") (make_loc $sloc)] }
+    { removed_legacy_global $sloc }
 ;
 %inline global_flag:
            { [] }
-  | GLOBAL { [ mkloc (Modality "global") (make_loc $sloc)] }
+  | GLOBAL { removed_legacy_global $sloc }
 ;
 virtual_flag:
     /* empty */                                 { Concrete }
