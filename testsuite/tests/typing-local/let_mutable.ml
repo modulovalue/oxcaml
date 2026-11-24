@@ -142,7 +142,7 @@ Error: Mutable variable cannot be used inside a letop (at lines 4-5, characters 
 let foo4_1 y =
   let mutable x = [] in
   for i = 1 to y do
-    x <- local_ (i :: x)
+    x <- stack_ (i :: x)
   done;
   match x with
   | [] -> assert false
@@ -161,7 +161,7 @@ let foo4_2 y = (* Can't sneak local out of non-local for loop body region *)
   let mutable x = [] in
   let build_loop () =
     for i = 1 to y do exclave_
-      x <- local_ (i :: x)
+      x <- stack_ (i :: x)
     done;
     match x with
     | [] -> assert false
@@ -212,7 +212,7 @@ let foo4_5 y =
   let mutable x = [] in
   for i = 1 to y do
     for j = 1 to y do exclave_
-      x <- local_ ((i*j) :: x)
+      x <- stack_ ((i*j) :: x)
     done
   done;
   10
@@ -228,7 +228,7 @@ let foo4_6 y =
   let mutable x = [] in
   for i = 1 to y do exclave_
     for j = 1 to y do
-      x <- local_ ((i*j) :: x)
+      x <- stack_ ((i*j) :: x)
     done
   done;
   10
@@ -246,7 +246,7 @@ let foo4_7 y =
   let mutable x = [] in
   for i = 1 to y do exclave_
     for j = 1 to y do exclave_
-      x <- local_ ((i*j) :: x)
+      x <- stack_ ((i*j) :: x)
     done
   done;
   10
@@ -290,8 +290,8 @@ Error: This value is "local"
 (* Test 5: Allowed interactions with locals. *)
 let foo5_1 y =  (* Assignment of local allowed in same scope *)
   let mutable x = [] in
-  x <- (local_ (y :: x));
-  x <- (local_ (y :: x));
+  x <- (stack_ (y :: x));
+  x <- (stack_ (y :: x));
   match x with
   | [] -> assert false
   | (x :: xs) -> 42
@@ -304,7 +304,7 @@ val foo5_1 : 'a -> int = <fun>
 let foo5_2 y =  (* Assignment of local works in _local_ for loop body region *)
   let mutable x = [] in
   for i = 1 to y do exclave_
-    x <- local_ (i :: x)
+    x <- stack_ (i :: x)
   done;
   match x with
   | [] -> assert false

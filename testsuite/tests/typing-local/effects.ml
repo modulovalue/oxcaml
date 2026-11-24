@@ -212,7 +212,7 @@ let[@inline never] effect_syntax_value_case () =
   let result =
     match perform Eff_syntax with
     | x ->
-      let r = opaque (local_ ref x) in
+      let r = opaque (stack_ (ref x)) in
       !r
     | effect Eff_syntax, k -> continue k 42
   in
@@ -222,7 +222,7 @@ let[@inline never] effect_syntax_exception_case () =
   let result =
     try raise Exn_syntax with
     | Exn_syntax ->
-      let r = opaque (local_ ref 42) in
+      let r = opaque (stack_ (ref 42)) in
       !r
     | effect Eff_syntax, _ -> 0
   in
@@ -233,7 +233,7 @@ let[@inline never] effect_syntax_effect_case () =
     match perform Eff_syntax with
     | x -> x
     | effect Eff_syntax, k ->
-      let r = opaque (local_ ref 41) in
+      let r = opaque (stack_ (ref 41)) in
       continue k (!r + 1)
   in
   assert (result = 42)
@@ -241,7 +241,7 @@ let[@inline never] effect_syntax_effect_case () =
 let[@inline never] effect_syntax_body () =
   let result =
     match
-      let r = opaque (local_ ref 1) in
+      let r = opaque (stack_ (ref 1)) in
       perform Eff_syntax + !r
     with
     | x -> x
