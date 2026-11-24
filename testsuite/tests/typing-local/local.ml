@@ -115,25 +115,25 @@ type equ_fn = unit
 
 type distinct_sarg = unit constraint int @ local -> int = int -> int
 [%%expect{|
-Line 1, characters 37-67:
-1 | type distinct_sarg = unit constraint local_ int -> int = int -> int
-                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 1, characters 37-68:
+1 | type distinct_sarg = unit constraint int @ local -> int = int -> int
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: The type constraints are not consistent.
        Type "int @ local -> int" is not compatible with type "int -> int"
 |}]
 type distinct_sret = unit constraint int -> int @ local = int -> int
 [%%expect{|
-Line 1, characters 37-67:
-1 | type distinct_sret = unit constraint int -> local_ int = int -> int
-                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 1, characters 37-68:
+1 | type distinct_sret = unit constraint int -> int @ local = int -> int
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: The type constraints are not consistent.
        Type "int -> int @ local" is not compatible with type "int -> int"
 |}]
 type distinct_sarg_sret = unit constraint int @ local -> int = int @ local -> int @ local
 [%%expect{|
-Line 1, characters 42-86:
-1 | type distinct_sarg_sret = unit constraint local_ int -> int = local_ int -> local_ int
-                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 1, characters 42-89:
+1 | type distinct_sarg_sret = unit constraint int @ local -> int = int @ local -> int @ local
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: The type constraints are not consistent.
        Type "int @ local -> int" is not compatible with type
          "int @ local -> int @ local"
@@ -148,9 +148,9 @@ type local_higher_order = unit
 type nonlocal_higher_order = unit constraint
   (int -> int -> int) -> int = (int -> (int -> int) @ local) -> int
 [%%expect{|
-Line 2, characters 2-66:
-2 |   (int -> int -> int) -> int = (int -> local_ (int -> int)) -> int
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 2, characters 2-67:
+2 |   (int -> int -> int) -> int = (int -> (int -> int) @ local) -> int
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: The type constraints are not consistent.
        Type "(int -> int -> int) -> int" is not compatible with type
          "(int -> (int -> int) @ local) -> int"
@@ -167,9 +167,9 @@ type local_higher_order = unit
 type nonlocal_higher_order = unit constraint
   int -> (int -> int -> int) = int -> (int -> (int -> int) @ local)
 [%%expect{|
-Line 2, characters 2-66:
-2 |   int -> (int -> int -> int) = int -> (int -> local_ (int -> int))
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 2, characters 2-67:
+2 |   int -> (int -> int -> int) = int -> (int -> (int -> int) @ local)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: The type constraints are not consistent.
        Type "int -> int -> int -> int" is not compatible with type
          "int -> int -> (int -> int) @ local"
@@ -190,9 +190,9 @@ let foo () =
     ((fun y z -> z) : int -> (int -> int) @ local) in
   ()
 [%%expect{|
-Line 3, characters 4-49:
-3 |     ((fun y z -> z) : int -> local_ (int -> int)) in
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 3, characters 4-50:
+3 |     ((fun y z -> z) : int -> (int -> int) @ local) in
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: This expression has type "int -> (int -> int) @ local"
        but an expression was expected of type "int -> int -> int"
 |}]
@@ -210,9 +210,9 @@ let foo () =
     ((fun y z -> z) : _ -> (_ -> _) @ local) in
   ()
 [%%expect{|
-Line 3, characters 4-43:
-3 |     ((fun y z -> z) : _ -> local_ (_ -> _)) in
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 3, characters 4-44:
+3 |     ((fun y z -> z) : _ -> (_ -> _) @ local) in
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: This expression has type "'b -> ('c -> 'c) @ local"
        but an expression was expected of type "'a -> 'a -> 'a"
 |}]
@@ -230,9 +230,9 @@ let foo () =
     ((fun y z -> z) : int -> (int -> int) @ local) in
   ()
 [%%expect{|
-Line 3, characters 4-49:
-3 |     ((fun y z -> z) : int -> local_ (int -> int)) in
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 3, characters 4-50:
+3 |     ((fun y z -> z) : int -> (int -> int) @ local) in
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: This expression has type "int -> (int -> int) @ local"
        but an expression was expected of type "int -> int -> int"
 |}]
@@ -356,9 +356,9 @@ Error: This value is "local"
 
 let optret1 (f : ?x:int -> (y:unit -> unit -> int) @ local) = f ()
 [%%expect{|
-Line 1, characters 61-65:
-1 | let optret1 (f : ?x:int -> local_ (y:unit -> unit -> int)) = f ()
-                                                                 ^^^^
+Line 1, characters 62-66:
+1 | let optret1 (f : ?x:int -> (y:unit -> unit -> int) @ local) = f ()
+                                                                  ^^^^
 Error: This value is "local"
        but is expected to be "local" to the parent region or "global"
          because it is a function return value.
@@ -375,9 +375,9 @@ val no_eta : (unit -> int) @ local -> unit -> int = <fun>
 
 let eta (f : (?a:bool -> unit -> int) @ local) = (f : unit -> int)
 [%%expect{|
-Line 1, characters 47-48:
-1 | let eta (local_ f : ?a:bool -> unit -> int) = (f : unit -> int)
-                                                   ^
+Line 1, characters 50-51:
+1 | let eta (f : (?a:bool -> unit -> int) @ local) = (f : unit -> int)
+                                                      ^
 Error: This value is "local" to the parent region
        but is expected to be "global"
          because it is to omit some parameters by partial application (and thus an allocation)
@@ -408,17 +408,17 @@ val foo : ?x:string @ local -> unit -> string @ local = <fun>
 
 let foo ?(x @ local = ("hello" : @ local)) () = x;;
 [%%expect{|
-Line 1, characters 21-35:
-1 | let foo ?(local_ x = local_ "hello") () = x;;
-                         ^^^^^^^^^^^^^^
+Line 1, characters 22-41:
+1 | let foo ?(x @ local = ("hello" : @ local)) () = x;;
+                          ^^^^^^^^^^^^^^^^^^^
 Error: This value is "local" but is expected to be "global".
 |}]
 
 let foo ?(x @ local = ("hello" : @ local)) () = (x : @ local);;
 [%%expect{|
-Line 1, characters 21-35:
-1 | let foo ?(local_ x = local_ "hello") () = local_ x;;
-                         ^^^^^^^^^^^^^^
+Line 1, characters 22-41:
+1 | let foo ?(x @ local = ("hello" : @ local)) () = (x : @ local);;
+                          ^^^^^^^^^^^^^^^^^^^
 Error: This value is "local" but is expected to be "global".
 |}]
 
@@ -472,9 +472,10 @@ val local_closure : unit -> unit = <fun>
 let toplevel_stack = stack_ {contents=42}
 [%%expect{|
 Line 1, characters 21-41:
-1 | let toplevel_stack = local_ {contents=42}
+1 | let toplevel_stack = stack_ {contents=42}
                          ^^^^^^^^^^^^^^^^^^^^
-Error: This value is "local" but is expected to be "global".
+Error: This value is "local" because it is "stack_"-allocated.
+       However, the highlighted expression is expected to be "global".
 |}]
 
 module M = struct
@@ -487,9 +488,10 @@ module M : sig end
 let _ = stack_ {contents=42}
 [%%expect{|
 Line 1, characters 8-28:
-1 | let _ = local_ {contents=42}
+1 | let _ = stack_ {contents=42}
             ^^^^^^^^^^^^^^^^^^^^
-Error: This value is "local" but is expected to be "global".
+Error: This value is "local" because it is "stack_"-allocated.
+       However, the highlighted expression is expected to be "global".
 |}]
 
 
@@ -500,12 +502,12 @@ let first_class_module () =
   ()
 [%%expect{|
 module type T = sig val x : int option end
-Line 4, characters 50-51:
-4 |   let _m : (module T) = local_ (module struct let x = thing end) in
-                                                      ^
-Error: The expression is "local"
-       but is expected to be "global"
-         because it is the value "x" in the structure at line 4, characters 46-59
+Line 4, characters 51-52:
+4 |   let _m : (module T) @ local = (module struct let x = thing end) in
+                                                       ^
+Error: The expression is "local" because it is "stack_"-allocated.
+       However, the expression highlighted is expected to be "global"
+         because it is the value "x" in the structure at line 4, characters 47-60
          which is expected to be "global"
          because modules always need to be allocated on the heap.
 |}]
@@ -519,8 +521,8 @@ let local_module () =
 Line 4, characters 30-31:
 4 |     let module M = struct let x = thing end in
                                   ^
-Error: The expression is "local"
-       but is expected to be "global"
+Error: The expression is "local" because it is "stack_"-allocated.
+       However, the expression highlighted is expected to be "global"
          because it is the value "x" in the structure at line 4, characters 26-39
          which is expected to be "global"
          because modules always need to be allocated on the heap.
@@ -533,8 +535,8 @@ let obj () =
 Line 3, characters 33-38:
 3 |   let _obj = object method foo = thing end in
                                      ^^^^^
-Error: The value "thing" is "local"
-       but is expected to be "global"
+Error: The value "thing" is "local" because it is "stack_"-allocated.
+       However, the value "thing" highlighted is expected to be "global"
          because it is used in an object (at line 3, characters 13-42).
 |}]
 
@@ -587,12 +589,12 @@ let leak_ref_2 =
   let r = stack_ (ref None) in
   use_locally (fun x -> let _ @ local = r  in r.contents <- Some x; x) 42
 [%%expect{|
-Line 3, characters 39-40:
-3 |   use_locally (fun x -> let _ = local_ r in r.contents <- Some x; x) 42
-                                           ^
+Line 3, characters 40-41:
+3 |   use_locally (fun x -> let _ @ local = r  in r.contents <- Some x; x) 42
+                                            ^
 Error: The value "r" is "local"
        but is expected to be "global"
-         because it is used inside the function at line 3, characters 14-68
+         because it is used inside the function at line 3, characters 14-70
          which is expected to be "global".
 |}]
 
@@ -600,12 +602,12 @@ let leak_ref_3 =
   let r = stack_ (ref None) in
   use_locally' (fun x -> let _ @ local = r  in r.contents <- Some x; x) 42
 [%%expect{|
-Line 3, characters 64-65:
-3 |   use_locally' (fun x -> let _ = local_ r in r.contents <- Some x; x) 42
-                                                                    ^
+Line 3, characters 66-67:
+3 |   use_locally' (fun x -> let _ @ local = r  in r.contents <- Some x; x) 42
+                                                                      ^
 Error: This value is "local" to the parent region
        but is expected to be "global"
-         because it is contained (via constructor "Some") in the value at line 3, characters 59-65
+         because it is contained (via constructor "Some") in the value at line 3, characters 61-67
          which is expected to be "global".
 |}]
 
@@ -620,12 +622,12 @@ let do_leak_exn =
   use_locally (fun x -> let _exn @ local = raise (Invalid_argument x)  in "bluh") "blah"
 
 [%%expect{|
-Line 2, characters 66-67:
-2 |   use_locally (fun x -> let _exn = local_ raise (Invalid_argument x) in "bluh") "blah"
-                                                                      ^
+Line 2, characters 67-68:
+2 |   use_locally (fun x -> let _exn @ local = raise (Invalid_argument x)  in "bluh") "blah"
+                                                                       ^
 Error: This value is "local" to the parent region
        but is expected to be "global"
-         because it is contained (via constructor "Invalid_argument") in the value at line 2, characters 48-68
+         because it is contained (via constructor "Invalid_argument") in the value at line 2, characters 49-69
          which is expected to be "global".
 |}]
 
@@ -1031,8 +1033,8 @@ val print : string ref @ local -> unit = <fun>
 Line 5, characters 8-9:
 5 |   print r
             ^
-Error: This value is "local"
-       but is expected to be "local" to the parent region or "global"
+Error: This value is "local" because it is "stack_"-allocated.
+       However, the highlighted expression is expected to be "local" to the parent region or "global"
          because it is an argument in a tail call.
 |}]
 
@@ -1040,12 +1042,12 @@ let local_cb (f @ local) = f ()
 let foo (x @ local) = local_cb (fun () -> x := 17; 42)
 [%%expect{|
 val local_cb : (unit -> 'a) @ local -> 'a = <fun>
-Line 2, characters 41-42:
-2 | let foo (local_ x) = local_cb (fun () -> x := 17; 42)
-                                             ^
+Line 2, characters 42-43:
+2 | let foo (x @ local) = local_cb (fun () -> x := 17; 42)
+                                              ^
 Error: The value "x" is "local" to the parent region
        but is expected to be "global"
-         because it is used inside the function at line 2, characters 30-53
+         because it is used inside the function at line 2, characters 31-54
          which is expected to be "global" because it is an allocation
          which is expected to be "local" to the parent region or "global"
          because it is an argument in a tail call.
@@ -1122,8 +1124,8 @@ let foo x =
 Line 3, characters 2-3:
 3 |   r
       ^
-Error: This value is "local"
-       but is expected to be "local" to the parent region or "global"
+Error: This value is "local" because it is "stack_"-allocated.
+       However, the highlighted expression is expected to be "local" to the parent region or "global"
          because it is a function return value.
          Hint: Use exclave_ to return a local value.
 |}]
@@ -1237,9 +1239,9 @@ Error: This local-returning application is in a tail position that is not
 
 let foo : 'a -> unit = fun (x @ local) -> ()
 [%%expect{|
-Line 1, characters 27-37:
-1 | let foo : 'a -> unit = fun (local_ x) -> ()
-                               ^^^^^^^^^^
+Line 1, characters 27-38:
+1 | let foo : 'a -> unit = fun (x @ local) -> ()
+                               ^^^^^^^^^^^
 Error: The parameter is "local" but is expected to be "global".
 |}]
 
@@ -1305,7 +1307,7 @@ Line 3, characters 2-7:
       ^^^^^
 Error: This value is "local"
          because it is the field "imm" of the record at line 3, characters 2-3
-         which is "local".
+         which is "local" because it is "stack_"-allocated.
        However, the highlighted expression is expected to be "local" to the parent region or "global"
          because it is a function return value.
          Hint: Use exclave_ to return a local value.
@@ -1344,7 +1346,7 @@ Line 3, characters 2-5:
       ^^^
 Error: This value is "local"
          because it is the field "imm" of the record at line 2, characters 6-13
-         which is "local".
+         which is "local" because it is "stack_"-allocated.
        However, the highlighted expression is expected to be "local" to the parent region or "global"
          because it is a function return value.
          Hint: Use exclave_ to return a local value.
@@ -1656,7 +1658,7 @@ end
 [%%expect{|
 Lines 3-5, characters 6-3:
 3 | ......struct
-4 |   type t = { global_ foo : string }
+4 |   type t = { foo : string @@ global }
 5 | end
 Error: Signature mismatch:
        Modules do not match:
@@ -1710,7 +1712,7 @@ end
 [%%expect{|
 Lines 3-5, characters 6-3:
 3 | ......struct
-4 |   type t = #{ global_ foo : string }
+4 |   type t = #{ foo : string @@ global }
 5 | end
 Error: Signature mismatch:
        Modules do not match:
@@ -2072,9 +2074,9 @@ let zy : (int ref) @ local -> (int -> unit) = (:=)
 [%%expect{|
 val zx : int ref -> int -> unit = <fun>
 val zz : int ref @ local -> int -> unit = <fun>
-Line 3, characters 45-49:
-3 | let zy : local_ (int ref) -> (int -> unit) = (:=)
-                                                 ^^^^
+Line 3, characters 46-50:
+3 | let zy : (int ref) @ local -> (int -> unit) = (:=)
+                                                  ^^^^
 Error: The value "(:=)" has type "'a ref @ local -> 'a -> unit"
        but an expression was expected of type
          "int ref @ local -> (int -> unit)"
@@ -2138,9 +2140,9 @@ let testbool1 f = let r @ local = ref 42 in (f r || false) && true
 let testbool2 f = let r @ local = ref 42 in true && (false || f r)
 [%%expect{|
 val testbool1 : (int ref @ local -> bool) -> bool = <fun>
-Line 3, characters 63-64:
-3 | let testbool2 f = let local_ r = ref 42 in true && (false || f r)
-                                                                   ^
+Line 3, characters 64-65:
+3 | let testbool2 f = let r @ local = ref 42 in true && (false || f r)
+                                                                    ^
 Error: This value is "local"
        but is expected to be "local" to the parent region or "global"
          because it is an argument in a tail call.
@@ -2215,7 +2217,7 @@ Line 2, characters 12-13:
                 ^
 Error: The expression is "local"
          because it is contained (via constructor "Some") in the value at line 2, characters 30-36
-         which is "local".
+         which is "local" because it is "stack_"-allocated.
        However, the expression highlighted is expected to be "global"
          because it is the value "z" in the structure at lines 2-3, characters 2-74
          which is expected to be "global"
@@ -2232,9 +2234,9 @@ Line 2, characters 12-13:
                 ^
 Error: The expression is "local"
          because it is contained (via constructor "Some") in the value at line 2, characters 7-13
-         which is "local".
+         which is "local" because it is "stack_"-allocated.
        However, the expression highlighted is expected to be "global"
-         because it is the value "z" in the structure at lines 2-3, characters 2-74
+         because it is the value "z" in the structure at lines 2-3, characters 2-76
          which is expected to be "global"
          because modules always need to be allocated on the heap.
 |}]
@@ -2289,17 +2291,17 @@ val foo : (string -> float) -> string -> float @ local = <fun>
 
 let foo f = (f : string -> float @ local :> string -> float)
 [%%expect{|
-Line 1, characters 12-59:
-1 | let foo f = (f : string -> local_ float :> string -> float)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 1, characters 12-60:
+1 | let foo f = (f : string -> float @ local :> string -> float)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: Type "string -> float @ local" is not a subtype of "string -> float"
 |}]
 
 let foo f = (f : string -> float :> string @ local -> float @ local)
 [%%expect{|
-Line 1, characters 12-66:
-1 | let foo f = (f : string -> float :> local_ string -> local_ float)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Line 1, characters 12-68:
+1 | let foo f = (f : string -> float :> string @ local -> float @ local)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: Type "string -> float" is not a subtype of
          "string @ local -> float @ local"
 |}]
@@ -2619,7 +2621,7 @@ end
 [%%expect{|
 Lines 3-5, characters 6-3:
 3 | ......struct
-4 |   type t = Bar of int * global_ string
+4 |   type t = Bar of int * string @@ global
 5 | end
 Error: Signature mismatch:
        Modules do not match:
@@ -2740,12 +2742,12 @@ elements. *)
 (* constructing global iarray from local elements is rejected *)
 let f (x : string @ local) = ref [: x; "foo" :]
 [%%expect{|
-Line 1, characters 35-36:
-1 | let f (local_ x : string) = ref [: x; "foo" :]
-                                       ^
+Line 1, characters 36-37:
+1 | let f (x : string @ local) = ref [: x; "foo" :]
+                                        ^
 Error: This value is "local" to the parent region
        but is expected to be "global"
-         because it is an element of the array at line 1, characters 32-46
+         because it is an element of the array at line 1, characters 33-47
          which is expected to be "global".
 |}]
 
@@ -2787,7 +2789,11 @@ Line 3, characters 14-16:
                   ^^
 Error: This value is "local"
          because it is an element of the array at line 3, characters 4-10
-         which is "local".
+         which is "local"
+         because it is allocated at line 2, characters 15-20 containing data
+         which is "local" to the parent region
+         because it is an array that contains the expression at line 2, characters 17-18
+         which is "local" to the parent region.
        However, the highlighted expression is expected to be "local" to the parent region or "global"
          because it is a function return value.
          Hint: Use exclave_ to return a local value.
@@ -2816,12 +2822,12 @@ val f : string iarray -> string ref = <fun>
 (* constructing local array from local elements is rejected *)
 let f (x : string @ local) = exclave_ [| x |]
 [%%expect{|
-Line 1, characters 40-41:
-1 | let f (local_ x : string) = exclave_ [| x |]
-                                            ^
+Line 1, characters 41-42:
+1 | let f (x : string @ local) = exclave_ [| x |]
+                                             ^
 Error: This value is "local"
        but is expected to be "global"
-         because it is an element (with some modality) of the array at line 1, characters 37-44.
+         because it is an element (with some modality) of the array at line 1, characters 38-45.
 |}]
 
 (* constructing local array from global elements is allowed *)
@@ -2911,7 +2917,7 @@ val f : unit -> string @ local -> string -> string = <fun>
 let f () = ((fun x y -> "") : (string @ local -> (string -> string)));;
 [%%expect{|
 Line 1, characters 12-27:
-1 | let f () = ((fun x y -> "") : (local_ string -> (string -> string)));;
+1 | let f () = ((fun x y -> "") : (string @ local -> (string -> string)));;
                 ^^^^^^^^^^^^^^^
 Error: This function or one of its parameters escape their region
        when it is partially applied.
@@ -2920,7 +2926,7 @@ Error: This function or one of its parameters escape their region
 let f () = ((fun x -> function | y -> "") : (string @ local -> (string -> string)));;
 [%%expect{|
 Line 1, characters 12-41:
-1 | let f () = ((fun x -> function | y -> "") : (local_ string -> (string -> string)));;
+1 | let f () = ((fun x -> function | y -> "") : (string @ local -> (string -> string)));;
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Error: This function or one of its parameters escape their region
        when it is partially applied.
@@ -2993,36 +2999,36 @@ let foo () =
   ()
 [%%expect{|
 Line 2, characters 40-58:
-2 |   let _bar : int -> int -> int = local_ (fun x y -> x + y) in
+2 |   let _bar : int -> int -> int = stack_ (fun x y -> x + y) in
                                             ^^^^^^^^^^^^^^^^^^
-Error: This function or one of its parameters escape their region
-       when it is partially applied.
+Error: The allocation is "local" because it is "stack_"-allocated.
+       However, the allocation highlighted is expected to be "global".
 |}];;
 
 
-type f = local_ local_ string -> string
+type f = string @ local local -> string
 [%%expect{|
-Line 1, characters 16-22:
-1 | type f = local_ local_ string -> string
-                    ^^^^^^
+Line 1, characters 24-29:
+1 | type f = string @ local local -> string
+                            ^^^^^
 Error: The locality axis has already been specified.
 |}]
 
 let foo () =
-  let local_ local_ _x = "hello" in
+  let _x @ local local = "hello" in
   ()
 [%%expect{|
-Line 2, characters 13-19:
-2 |   let local_ local_ _x = "hello" in
-                 ^^^^^^
+Line 2, characters 17-22:
+2 |   let _x @ local local = "hello" in
+                     ^^^^^
 Error: The locality axis has already been specified.
 |}]
 
-let foo (local_ local_ _) = ()
+let foo (_ @ local local) = ()
 [%%expect{|
-Line 1, characters 16-22:
-1 | let foo (local_ local_ _) = ()
-                    ^^^^^^
+Line 1, characters 19-24:
+1 | let foo (_ @ local local) = ()
+                       ^^^^^
 Error: The locality axis has already been specified.
 |}]
 
@@ -3032,8 +3038,8 @@ module M = struct
   type t = M_constructor
 end
 
-let foo (local_ _ : M.t) = ();;
-let foo_f (local_ _ : M.t -> unit) = ();;
+let foo (_ : M.t @ local) = ();;
+let foo_f (_ : (M.t -> unit) @ local) = ();;
 [%%expect{|
 module M : sig type t = M_constructor end
 val foo : M.t @ local -> unit = <fun>
@@ -3048,7 +3054,7 @@ let () = foo_f (fun M_constructor -> ())
 [%%expect{|
 |}]
 
-let () = foo (local_ M_constructor)
+let () = foo (M_constructor : @ local)
 [%%expect{|
 |}]
 
@@ -3071,11 +3077,11 @@ let _ret () : M.t -> unit = exclave_ (fun M_constructor -> ())
 val _ret : unit -> (M.t -> unit) @ local = <fun>
 |}]
 
-type r = {global_ x : string; y : string}
+type r = {x : string @@ global; y : string}
 
 let foo () =
-  let local_ y = "world" in
-  let local_ r = {x = "hello"; y} in
+  let y @ local = "world" in
+  let r @ local = {x = "hello"; y} in
   (* Only using r.x, which is global. So the whole return is global and OK. *)
   {r with y = "foo!" }
 [%%expect{|

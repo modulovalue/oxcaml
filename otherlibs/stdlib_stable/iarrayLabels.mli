@@ -385,20 +385,29 @@ val map2_local_inputs
 val map2_local_output
   : ('a : value_or_null mod separable) ('b : value_or_null mod separable)
     ('c : value_or_null mod separable).
-  f:('a -> 'b -> 'c @ local) @ local -> 'a iarray -> 'b iarray -> 'c iarray @ local
+  f:('a -> 'b -> 'c @ local) @ local
+  -> 'a iarray
+  -> 'b iarray
+  -> 'c iarray @ local
 (** The locally-allocating but global-inputs version of [map2]. *)
 
 val map2_local_first_input
   : ('a : value_or_null mod separable) ('b : value_or_null mod separable)
     ('c : value_or_null mod separable).
-  f:('a @ local -> 'b -> 'c) @ local -> 'a iarray @ local -> 'b iarray -> 'c iarray
+  f:('a @ local -> 'b -> 'c) @ local
+  -> 'a iarray @ local
+  -> 'b iarray
+  -> 'c iarray
 (** The first-biased partly-locally-scoped but globally-allocating version of
     [map2]. *)
 
 val map2_local_second_input
   : ('a : value_or_null mod separable) ('b : value_or_null mod separable)
     ('c : value_or_null mod separable).
-  f:('a -> 'b @ local -> 'c) @ local -> 'a iarray -> 'b iarray @ local -> 'c iarray
+  f:('a -> 'b @ local -> 'c) @ local
+  -> 'a iarray
+  -> 'b iarray @ local
+  -> 'c iarray
 (** The second-biased partly-locally-scoped but globally-allocating version of
     [map2]. *)
 
